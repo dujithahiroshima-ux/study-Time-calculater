@@ -2,360 +2,638 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
     <title>Study Schedule</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { font-family: Arial, sans-serif; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px; background: #0f172a; color: #f8fafc; }
-        .app-container { width: 100%; max-width: 480px; background: #1e293b; padding: 20px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
-        .header-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
-        h2 { font-size: 20px; color: #38bdf8; }
-        .icon-btn { width: 42px; height: 42px; border-radius: 10px; background: #334155; color: #38bdf8; border: 1px solid #475569; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-        .user-info { background: #334155; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 15px; display: flex; justify-content: space-between; }
-        .controls-bar { margin-bottom: 15px; }
-        .date-picker { width: 100%; padding: 10px; border: 1px solid #475569; border-radius: 6px; font-size: 14px; background: #334155; color: white; }
-        .session { margin-bottom: 12px; padding: 14px; background: #334155; border-radius: 10px; }
-        .session strong { display: block; margin-bottom: 8px; color: #38bdf8; }
-        .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-        .row label { font-size: 13px; color: #94a3b8; min-width: 50px; }
-        input[type="text"], select, input[type="date"] { padding: 8px; border: 1px solid #475569; border-radius: 6px; flex: 1; background: #1e293b; color: white; }
-        select { flex: none; width: 65px; }
-        .actions { display: flex; gap: 10px; margin-top: 18px; }
-        button { flex: 1; padding: 12px; font-size: 15px; cursor: pointer; border: none; border-radius: 8px; font-weight: bold; }
-        button.primary { background: #0284c7; color: white; }
-        button.secondary { background: #64748b; color: white; }
-        .totals { margin-top: 20px; padding: 16px; background: #0c4a6e; border-radius: 10px; text-align: center; }
-        .totals div { margin: 4px 0; font-size: 18px; color: #e0f2fe; }
-        .totals span { color: #38bdf8; font-weight: bold; }
-        .dashboard { display: none; margin-top: 15px; }
-        .dashboard.active { display: block; }
-        .month-selector { margin-bottom: 15px; }
-        .chart-container { height: 250px; width: 100%; background: #334155; padding: 15px; border-radius: 10px; }
-        .back-btn { margin-top: 15px; background: #475569; color: white; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #090d16;
+            color: #f1f5f9;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(18, 25, 43, 0.95);
+            backdrop-filter: blur(12px);
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        h2 {
+            font-size: 22px;
+            color: #38bdf8;
+            letter-spacing: -0.5px;
+        }
+
+        .icon-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: #1e293b;
+            color: #38bdf8;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: #334155;
+            transform: translateY(-2px);
+        }
+
+        .user-info {
+            background: rgba(30, 41, 59, 0.7);
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            border-left: 3px solid #0284c7;
+        }
+
+        .user-info strong {
+            color: #38bdf8;
+        }
+
+        .date-picker {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 14px;
+            background: #1e293b;
+            color: white;
+            margin-bottom: 20px;
+            outline: none;
+        }
+
+        #sessions-container {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .session-card {
+            background: rgba(30, 41, 59, 0.5);
+            padding: 18px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .session-header {
+            font-size: 14px;
+            font-weight: bold;
+            color: #38bdf8;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .time-grid {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .time-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #0f172a;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .time-row label {
+            font-size: 12px;
+            color: #94a3b8;
+            min-width: 40px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #f8fafc;
+            font-size: 15px;
+            outline: none;
+        }
+
+        select {
+            background: #1e293b;
+            color: #38bdf8;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 6px 8px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            outline: none;
+        }
+
+        .live-totals {
+            margin-top: 24px;
+            padding: 16px;
+            background: linear-gradient(135deg, #0284c7 0%, #0c4a6e 100%);
+            border-radius: 14px;
+            text-align: center;
+            display: flex;
+            justify-content: space-around;
+        }
+
+        .live-total-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .live-total-value {
+            font-size: 26px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .live-total-label {
+            font-size: 12px;
+            color: #e0f2fe;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        button.action-btn {
+            flex: 1;
+            padding: 14px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .primary-btn {
+            background: #0284c7;
+            color: white;
+            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4);
+        }
+
+        .secondary-btn {
+            background: #334155;
+            color: #f1f5f9;
+        }
+
+        .action-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .chart-container {
+            height: 250px;
+            width: 100%;
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            margin-top: 16px;
+        }
+
+        .back-btn {
+            width: 100%;
+            padding: 12px;
+            background: transparent;
+            color: #94a3b8;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            margin-top: 16px;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
 
-    <div class="app-container">
-        <div id="view-timer">
-            <div class="header-bar">
-                <h2 id="page-title">Study Schedule</h2>
+<div class="app-container">
+    <div id="view-timer">
+        <div class="header-bar">
+            <h2 id="page-title">Study Schedule</h2>
+            <div class="icon-group">
+                <button type="button" class="icon-btn" onclick="toggleLanguage()" title="Language">A</button>
+                <button type="button" class="icon-btn" onclick="shareSchedule()" title="Share">↗</button>
                 <button type="button" class="icon-btn" onclick="toggleView()" title="Analytics">📊</button>
-            </div>
-
-            <div class="user-info">
-                <span>User: <strong id="user-email">Loading...</strong></span>
-            </div>
-
-            <div class="controls-bar">
-                <input type="date" id="date-selector" class="date-picker" onchange="dateChanged()">
-            </div>
-
-            <div id="sessions-container"></div>
-
-            <div class="actions">
-                <button type="button" class="primary" onclick="endDay()">End Day</button>
-                <button type="button" class="secondary" onclick="resetDay()">New Day</button>
-            </div>
-
-            <div class="totals" id="totals" style="display:none;">
-                <div>Total Hours: <span id="total-hours">0</span></div>
-                <div>Total Minutes: <span id="total-minutes">0</span></div>
             </div>
         </div>
 
-        <div id="view-dashboard" class="dashboard">
-            <div class="header-bar">
-                <h2>Progress Analytics</h2>
+        <div class="user-info">
+            <span>User: <strong id="user-email">Loading...</strong></span>
+        </div>
+
+        <input type="date" id="date-selector" class="date-picker">
+
+        <div id="sessions-container"></div>
+
+        <div class="live-totals">
+            <div class="live-total-item">
+                <span class="live-total-value" id="total-hours">0.0</span>
+                <span class="live-total-label">Hours</span>
             </div>
-            <div class="month-selector">
-                <select id="month-select" class="date-picker" onchange="renderChart()"></select>
+            <div class="live-total-item">
+                <span class="live-total-value" id="total-minutes">0</span>
+                <span class="live-total-label">Minutes</span>
             </div>
-            <div class="chart-container">
-                <canvas id="studyChart"></canvas>
-            </div>
-            <button type="button" class="back-btn" onclick="toggleView()">Back to Schedule</button>
+        </div>
+
+        <div class="actions">
+            <button type="button" class="action-btn primary-btn" onclick="endDayAndSave()">End Day</button>
+            <button type="button" class="action-btn secondary-btn" onclick="resetDay()">New Day</button>
         </div>
     </div>
 
-    <script>
-        const STORAGE_KEY = 'dujitha_study_multiuser_records';
-        const USER_KEY = 'dujitha_study_current_user';
-        const MAX_SESSIONS = 10;
+    <div id="view-dashboard" class="dashboard">
+        <div class="header-bar">
+            <h2>Progress Analytics</h2>
+        </div>
+        <select id="month-select" class="date-picker" onchange="renderChart()"></select>
+        <div class="chart-container">
+            <canvas id="studyChart"></canvas>
+        </div>
+        <button type="button" class="back-btn" onclick="toggleView()">Back to Schedule</button>
+    </div>
+</div>
 
-        let currentUser = null;
-        let selectedDate = new Date().toISOString().split('T')[0];
-        let lastTotalMinutes = 0;
-        let chartInstance = null;
+<script>
+    const STORAGE_KEY = 'dujitha_study_multiuser_records';
+    const USER_KEY = 'dujitha_study_current_user';
+    
+    let currentUser = null;
+    let selectedDate = new Date().toISOString().split('T')[0];
+    let chartInstance = null;
+    let currentLang = 'en';
 
-        function initApp() {
-            const savedUser = localStorage.getItem(USER_KEY);
-            if (savedUser) {
-                try { currentUser = JSON.parse(savedUser); } catch(e) { currentUser = null; }
-            }
+    // Translations
+    const TRANSLATIONS = {
+        en: { title: "Study Schedule", user: "User", start: "Start", end: "End", total: "Total", endDay: "End Day", newDay: "New Day", analytics: "Progress Analytics", back: "Back to Schedule" },
+        si: { title: "පාඩම් කාල සටහන", user: "පරිශීලක", start: "ආරම්භය", end: "අවසානය", total: "එකතුව", endDay: "දවස අවසන් කරන්න", newDay: "අලුත් දවසක්", analytics: "ප්‍රගති සටහන", back: "ආපසු කාල සටහනට" }
+    };
 
-            if (!currentUser) promptLogin();
-            else setupUserUI();
+    function initApp() {
+        const savedUser = localStorage.getItem(USER_KEY);
+        if (savedUser) {
+            try { currentUser = JSON.parse(savedUser); } catch(e) { currentUser = null; }
+        }
 
-            document.getElementById('date-selector').value = selectedDate;
+        if (!currentUser) promptLogin();
+        else setupUserUI();
+
+        document.getElementById('date-selector').value = selectedDate;
+        document.getElementById('date-selector').addEventListener('change', (e) => {
+            selectedDate = e.target.value;
             loadSessions();
+        });
+
+        buildSessionRows();
+        calculateLiveTotals();
+    }
+
+    function promptLogin() {
+        let email = prompt('Enter your email address:');
+        while (!email || !email.trim()) {
+            email = prompt('Email is required! Please enter your email:');
         }
+        email = email.trim().toLowerCase();
 
-        function promptLogin() {
-            let email = prompt('Enter your email address:');
-            while (!email || !email.trim()) {
-                email = prompt('Email is required! Please enter your email:');
-            }
-            email = email.trim().toLowerCase();
+        let nickname = prompt('Enter nickname:', 'Dujitha');
+        nickname = (nickname && nickname.trim()) ? nickname.trim() : 'Dujitha';
 
-            let nickname = prompt('Enter nickname:', 'Dujitha');
-            nickname = (nickname && nickname.trim()) ? nickname.trim() : 'Dujitha';
+        currentUser = { email, nickname };
+        localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+        setupUserUI();
+    }
 
-            currentUser = { email, nickname };
-            localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
-            setupUserUI();
+    function setupUserUI() {
+        document.getElementById('user-email').textContent = currentUser.email;
+        document.title = `${currentUser.nickname}'s Study Schedule`;
+    }
+
+    function toggleLanguage() {
+        currentLang = (currentLang === 'en') ? 'si' : 'en';
+        document.getElementById('page-title').textContent = TRANSLATIONS[currentLang].title;
+    }
+
+    function shareSchedule() {
+        if (navigator.share) {
+            navigator.share({
+                title: 'Study Schedule',
+                url: window.location.href
+            }).catch(() => {});
+        } else {
+            navigator.clipboard.writeText(window.location.href);
+            alert('Link copied to clipboard!');
         }
+    }
 
-        function setupUserUI() {
-            document.getElementById('user-email').textContent = currentUser.email;
-            document.title = `${currentUser.nickname}'s Study Schedule`;
-        }
+    function getAllRecords() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { return {}; }
+    }
 
-        function getAllRecords() {
-            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { return {}; }
-        }
+    function saveLiveState() {
+        if (!currentUser) return;
+        const allRecords = getAllRecords();
+        if (!allRecords[currentUser.email]) allRecords[currentUser.email] = {};
+        
+        allRecords[currentUser.email][selectedDate] = { nickname: currentUser.nickname, sessions: getSessionsData() };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(rf(allRecords)));
+    }
+    
+    function rf(obj) {
+        // Clean empty trailing sessions
+        Object.keys(obj).forEach(u => {
+            Object.keys(obj[u]).forEach(d => {
+                if(obj[u][d].sessions) obj[u][d].sessions = obj[u][d].sessions.filter(s => s.start || s.end);
+            });
+        });
+        return obj;
+    }
 
-        function saveCurrentState() {
-            if (!currentUser) return;
-            const allRecords = getAllRecords();
-            if (!allRecords[currentUser.email]) allRecords[currentUser.email] = {};
-            
-            allRecords[currentUser.email][selectedDate] = { nickname: currentUser.nickname, sessions: getSessionsData() };
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(allRecords));
-        }
+    function buildSessionRows() {
+        if (!currentUser) return;
+        const records = getAllRecords()[currentUser.email] || {};
+        const dayData = records[selectedDate] || { sessions: [] };
+        
+        const container = document.getElementById('sessions-container');
+        container.innerHTML = '';
 
-        function createSessionRow(number, data = {}) {
-            const container = document.getElementById('sessions-container');
-            const div = document.createElement('div');
-            div.className = 'session';
-            div.innerHTML = `
-                <strong>Session ${number}</strong>
-                <div class="row">
-                    <label>Start:</label>
-                    <input type="text" class="start-time" value="${data.start || ''}">
+        const loadedSessions = dayData.sessions || [];
+        // Show at least one empty session if empty
+        const sessionsToRender = loadedSessions.length > 0 ? [...loadedSessions, {start:'', startAmpm:'AM', end:'', endAmpm:'AM'}] : [{start:'', startAmpm:'AM', end:'', endAmpm:'AM'}];
+        
+        sessionsToRender.forEach((data, index) => {
+            createSessionCard(index + 1, data);
+        });
+    }
+
+    function createSessionCard(number, data = {}) {
+        const container = document.getElementById('sessions-container');
+        const card = document.createElement('div');
+        card.className = 'session-card';
+        card.innerHTML = `
+            <div class="session-header">
+                <span>Session ${number}</span>
+            </div>
+            <div class="time-grid">
+                <div class="time-row">
+                    <label>Start</label>
+                    <input type="text" class="start-time" value="${data.start || ''}" placeholder="12:00">
                     <select class="start-ampm">
                         <option value="AM" ${data.startAmpm === 'AM' ? 'selected' : ''}>AM</option>
                         <option value="PM" ${data.startAmpm === 'PM' ? 'selected' : ''}>PM</option>
                     </select>
-                    <label>End:</label>
-                    <input type="text" class="end-time" value="${data.end || ''}">
+                </div>
+                <div class="time-row">
+                    <label>End</label>
+                    <input type="text" class="end-time" value="${data.end || ''}" placeholder="1:00">
                     <select class="end-ampm">
                         <option value="AM" ${data.endAmpm === 'AM' ? 'selected' : ''}>AM</option>
                         <option value="PM" ${data.endAmpm === 'PM' ? 'selected' : ''}>PM</option>
                     </select>
                 </div>
-            `;
+            </div>
+        `;
 
-            div.querySelectorAll('input, select').forEach(el => {
-                el.addEventListener('input', () => { syncSessions(); saveCurrentState(); });
-                el.addEventListener('change', saveCurrentState);
+        card.querySelectorAll('input, select').forEach(el => {
+            el.addEventListener('input', () => {
+                handleInput(card);
             });
+        });
 
-            container.appendChild(div);
+        container.appendChild(card);
+    }
+
+    function handleInput(card) {
+        const parent = document.getElementById('sessions-container');
+        const cards = Array.from(parent.querySelectorAll('.session-card'));
+        const lastCard = cards[cards.length - 1];
+
+        // Check if the last card contains data to auto-generate a new one
+        const start = lastCard.querySelector('.start-time').value.trim();
+        const end = lastCard.querySelector('.end-time').value.trim();
+        if (start !== '' && end !== '') {
+            createSessionCard(cards.length + 1);
         }
 
-        function syncSessions() {
-            const sessions = document.querySelectorAll('.session');
-            if (sessions.length >= MAX_SESSIONS) return;
-            const last = sessions[sessions.length - 1];
-            if (last && last.querySelector('.start-time').value.trim() && last.querySelector('.end-time').value.trim()) {
-                createSessionRow(sessions.length + 1);
+        saveLiveState();
+        calculateLiveTotals();
+    }
+
+    function getSessionsData() {
+        return Array.from(document.querySelectorAll('.session-card')).map(card => ({
+            start: card.querySelector('.start-time').value,
+            startAmpm: card.querySelector('.start-ampm').value,
+            end: card.querySelector('.end-time').value,
+            endAmpm: card.querySelector('.end-ampm').value
+        }));
+    }
+
+    function loadSessions() {
+        buildSessionRows();
+        calculateLiveTotals();
+    }
+
+    function parseTime(raw) {
+        const cleaned = raw.replace(/\s+/g, '');
+        if (!cleaned) return null;
+        let h, m;
+        if (cleaned.includes(':') || cleaned.includes('.')) {
+            const parts = cleaned.split(/[:.]/);
+            h = parseInt(parts[0]);
+            m = parts[1] ? parseInt(parts[1]) : 0;
+        } else {
+            h = parseInt(cleaned);
+            m = 0;
+        }
+        if (isNaN(h) || h < 1 || h > 12) return null;
+        return { hours: h, minutes: m };
+    }
+
+    function toMinutes(timeObj, ampm) {
+        if (!timeObj) return null;
+        let h = timeObj.hours;
+        if (ampm === 'PM' && h < 12) h += 12;
+        if (ampm === 'AM' && h === 12) h = 0;
+        return h * 60 + timeObj.minutes;
+    }
+
+    function calculateLiveTotals() {
+        let totalMinutes = 0;
+        const cards = document.querySelectorAll('.session-card');
+
+        cards.forEach(card => {
+            const startVal = card.querySelector('.start-time').value.trim();
+            const endVal = card.querySelector('.end-time').value.trim();
+            if (!startVal && !endVal) return;
+
+            const startMin = toMinutes(parseTime(startVal), card.querySelector('.start-ampm').value);
+            let endMin = toMinutes(parseTime(endVal), card.querySelector('.end-ampm').value);
+
+            if (startMin !== null && endMin !== null) {
+                if (endMin < startMin) endMin += 24 * 60; // Handle overnight
+                totalMinutes += (endMin - startMin);
             }
+        });
+
+        const hrs = (totalMinutes / 60).toFixed(1);
+        document.getElementById('total-hours').textContent = hrs;
+        document.getElementById('total-minutes').textContent = totalMinutes;
+    }
+
+    function endDayAndSave() {
+        saveLiveState();
+        alert("Day saved!");
+    }
+
+    function resetDay() {
+        if (!currentUser) return;
+        const allRecords = getAllRecords();
+        if (allRecords[currentUser.email]) {
+            delete allRecords[currentUser.email][selectedDate];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(allRecords));
+        }
+        buildSessionRows();
+        calculateLiveTotals();
+    }
+
+    function toggleView() {
+        const timerView = document.getElementById('view-timer');
+        const dashView = document.getElementById('view-dashboard');
+
+        if (timerView.style.display === 'none') {
+            timerView.style.display = 'block';
+            dashView.classList.remove('active');
+        } else {
+            timerView.style.display = 'none';
+            dashView.classList.add('active');
+            populateMonthSelector();
+            renderChart();
+        }
+    }
+
+    function populateMonthSelector() {
+        const select = document.getElementById('month-select');
+        select.innerHTML = '';
+        const userRecords = getAllRecords()[currentUser.email] || {};
+        const months = Array.from(new Set(Object.keys(userRecords).map(d => d.substring(0, 7)))).sort().reverse();
+
+        if (months.length === 0) {
+            const opt = document.createElement('option'); opt.value = ''; opt.textContent = 'No data available';
+            select.appendChild(opt);
+            return;
         }
 
-        function getSessionsData() {
-            return Array.from(document.querySelectorAll('.session')).map(session => ({
-                start: session.querySelector('.start-time').value,
-                startAmpm: session.querySelector('.start-ampm').value,
-                end: session.querySelector('.end-time').value,
-                endAmpm: session.querySelector('.end-ampm').value
-            }));
-        }
+        months.forEach(m => {
+            const opt = document.createElement('option'); opt.value = m; opt.textContent = m;
+            select.appendChild(opt);
+        });
+    }
 
-        function loadSessions() {
-            const container = document.getElementById('sessions-container');
-            container.innerHTML = '';
-            
-            if (!currentUser) return;
-            const records = getAllRecords()[currentUser.email] || {};
-            const dayData = records[selectedDate] || { sessions: [] };
+    function renderChart() {
+        const month = document.getElementById('month-select').value;
+        if (!month) return;
 
-            if (!dayData.sessions || dayData.sessions.length === 0) {
-                createSessionRow(1);
-            } else {
-                dayData.sessions.slice(0, MAX_SESSIONS).forEach((item, idx) => createSessionRow(idx + 1, item));
-                syncSessions();
+        const userRecords = getAllRecords()[currentUser.email] || {};
+        const daysInMonth = Object.keys(userRecords).filter(d => d.startsWith(month)).sort();
+
+        const labels = [];
+        const dataHours = [];
+
+        daysInMonth.forEach(dateStr => {
+            labels.push(dateStr);
+            let totalMin = 0;
+            const dayData = userRecords[dateStr];
+            if (dayData && dayData.sessions) {
+                dayData.sessions.forEach(s => {
+                    const startMin = toMinutes(parseTime(s.start), s.startAmpm);
+                    let endMin = toMinutes(parseTime(s.end), s.endAmpm);
+                    if (startMin !== null && endMin !== null) {
+                        if (endMin < startMin) endMin += 24 * 60;
+                        totalMin += (endMin - startMin);
+                    }
+                });
             }
-            calculateAndDisplayTotals();
-        }
+            dataHours.push((totalMin / 60).toFixed(1));
+        });
 
-        function dateChanged() {
-            selectedDate = document.getElementById('date-selector').value;
-            loadSessions();
-        }
+        const ctx = document.getElementById('studyChart').getContext('2d');
+        if (chartInstance) chartInstance.destroy();
 
-        function parseTimeParts(raw) {
-            const cleaned = raw.trim().replace(/\s+/g, '');
-            if (!cleaned) return null;
-
-            let hours, minutes;
-            if (cleaned.includes(':') || cleaned.includes('.')) {
-                const sep = cleaned.includes(':') ? ':' : '.';
-                const parts = cleaned.split(sep);
-                if (parts.length !== 2) return null;
-                hours = Number(parts[0]);
-                minutes = Number(parts[1]);
-            } else if (/^\d{3,4}$/.test(cleaned)) {
-                minutes = Number(cleaned.slice(-2));
-                hours = Number(cleaned.slice(0, -2));
-            } else { return null; }
-
-            if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 1 || hours > 12 || minutes < 0 || minutes > 59) return null;
-            return { hours, minutes };
-        }
-
-        function timeToMinutes(raw, ampm) {
-            const parsed = parseTimeParts(raw);
-            if (!parsed) return null;
-            let h = parsed.hours;
-            if (ampm === 'PM' && h < 12) h += 12;
-            if (ampm === 'AM' && h === 12) h = 0;
-            return h * 60 + parsed.minutes;
-        }
-
-        function computeMinutes() {
-            let totalMinutes = 0;
-            document.querySelectorAll('.session').forEach(s => {
-                const startMin = timeToMinutes(s.querySelector('.start-time').value.trim(), s.querySelector('.start-ampm').value);
-                let endMin = timeToMinutes(s.querySelector('.end-time').value.trim(), s.querySelector('.end-ampm').value);
-                if (startMin !== null && endMin !== null) {
-                    if (endMin < startMin) endMin += 24 * 60;
-                    totalMinutes += (endMin - startMin);
-                }
-            });
-            return totalMinutes;
-        }
-
-        function endDay() {
-            const totalMinutes = computeMinutes();
-            saveCurrentState();
-            displayTotals(totalMinutes);
-        }
-
-        function calculateAndDisplayTotals() {
-            const totalMinutes = computeMinutes();
-            if (totalMinutes > 0) displayTotals(totalMinutes);
-            else document.getElementById('totals').style.display = 'none';
-        }
-
-        function displayTotals(totalMinutes) {
-            const hours = Math.floor(totalMinutes / 60);
-            const minutes = totalMinutes % 60;
-            document.getElementById('total-hours').textContent = hours;
-            document.getElementById('total-minutes').textContent = minutes;
-            document.getElementById('totals').style.display = 'block';
-        }
-
-        function resetDay() {
-            if (!currentUser) return;
-            const allRecords = getAllRecords();
-            if (allRecords[currentUser.email]) {
-                delete allRecords[currentUser.email][selectedDate];
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(allRecords));
+        chartInstance = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{ label: 'Study Hours', data: dataHours, backgroundColor: '#38bdf8', borderColor: '#0284c7', borderWidth: 1 }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: true, title: { display: true, text: 'Hours' } } }
             }
-            document.getElementById('totals').style.display = 'none';
-            loadSessions();
-        }
+        });
+    }
 
-        function toggleView() {
-            const timerView = document.getElementById('view-timer');
-            const dashView = document.getElementById('view-dashboard');
-
-            if (timerView.style.display === 'none') {
-                timerView.style.display = 'block';
-                dashView.classList.remove('active');
-            } else {
-                timerView.style.display = 'none';
-                dashView.classList.add('active');
-                populateMonthSelector();
-                renderChart();
-            }
-        }
-
-        function populateMonthSelector() {
-            const select = document.getElementById('month-select');
-            select.innerHTML = '';
-            const userRecords = getAllRecords()[currentUser.email] || {};
-            const months = Array.from(new Set(Object.keys(userRecords).map(d => d.substring(0, 7)))).sort().reverse();
-
-            if (months.length === 0) {
-                const opt = document.createElement('option'); opt.value = ''; opt.textContent = 'No data available';
-                select.appendChild(opt);
-                return;
-            }
-
-            months.forEach(m => {
-                const opt = document.createElement('option'); opt.value = m; opt.textContent = m;
-                select.appendChild(opt);
-            });
-        }
-
-        function renderChart() {
-            const month = document.getElementById('month-select').value;
-            if (!month) return;
-
-            const userRecords = getAllRecords()[currentUser.email] || {};
-            const daysInMonth = Object.keys(userRecords).filter(d => d.startsWith(month)).sort();
-
-            const labels = [];
-            const dataHours = [];
-
-            daysInMonth.forEach(dateStr => {
-                labels.push(dateStr);
-                let totalMin = 0;
-                const dayData = userRecords[dateStr];
-                if (dayData && dayData.sessions) {
-                    dayData.sessions.forEach(s => {
-                        const startMin = timeToMinutes(s.start, s.startAmpm);
-                        let endMin = timeToMinutes(s.end, s.endAmpm);
-                        if (startMin !== null && endMin !== null) {
-                            if (endMin < startMin) endMin += 24 * 60;
-                            totalMin += (endMin - startMin);
-                        }
-                    });
-                }
-                dataHours.push((totalMin / 60).toFixed(1));
-            });
-
-            const ctx = document.getElementById('studyChart').getContext('2d');
-            if (chartInstance) chartInstance.destroy();
-
-            chartInstance = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{ label: 'Study Hours', data: dataHours, backgroundColor: '#38bdf8', borderColor: '#0284c7', borderWidth: 1 }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: { y: { beginAtZero: true, title: { display: true, text: 'Hours' } } }
-                }
-            });
-        }
-
-        initApp();
-    </script>
+    initApp();
+</script>
 </body>
 </html>
