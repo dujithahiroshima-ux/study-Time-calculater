@@ -131,43 +131,51 @@
             justify-content: space-between;
         }
 
-        .time-grid {
-            display: grid;
-            grid-template-columns: 1fr auto;
+        .time-stack {
+            display: flex;
+            flex-direction: column;
             gap: 12px;
-            align-items: center;
         }
 
         .time-row {
             display: flex;
             align-items: center;
-            gap: 8px;
+            justify-content: space-between;
             background: #0f172a;
-            padding: 8px 12px;
+            padding: 10px 14px;
             border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .time-row label {
-            font-size: 12px;
+            font-size: 13px;
             color: #94a3b8;
-            min-width: 40px;
+            font-weight: 500;
+            width: 50px;
+        }
+
+        .time-input-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
         }
 
         input[type="text"] {
-            width: 100%;
+            width: 80px;
             background: transparent;
             border: none;
             color: #f8fafc;
-            font-size: 15px;
+            font-size: 16px;
             outline: none;
+            text-align: center;
         }
 
         select {
             background: #1e293b;
             color: #38bdf8;
             border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 6px 8px;
+            padding: 6px 10px;
             border-radius: 6px;
             font-size: 12px;
             font-weight: bold;
@@ -316,7 +324,7 @@
 </div>
 
 <script>
-    const STORAGE_KEY = 'dujitha_study_multiuser_records';
+    const STORAGE_KEY = 'dujitha_study_multiuser_records_v2';
     const USER_KEY = 'dujitha_study_current_user';
     
     let currentUser = null;
@@ -400,7 +408,6 @@
     }
     
     function rf(obj) {
-        // Clean empty trailing sessions
         Object.keys(obj).forEach(u => {
             Object.keys(obj[u]).forEach(d => {
                 if(obj[u][d].sessions) obj[u][d].sessions = obj[u][d].sessions.filter(s => s.start || s.end);
@@ -418,12 +425,16 @@
         container.innerHTML = '';
 
         const loadedSessions = dayData.sessions || [];
-        // Show at least one empty session if empty
-        const sessionsToRender = loadedSessions.length > 0 ? [...loadedSessions, {start:'', startAmpm:'AM', end:'', endAmpm:'AM'}] : [{start:'', startAmpm:'AM', end:'', endAmpm:'AM'}];
+        const sessionsToRender = loadedSessions.length > 0 ? [
+            ...loadedSessions.filter(s => s.start !== '' && s.end !== ''),
+            {start:'', startAmpm:'AM', end:'', endAmpm:'AM'}
+        ] : [{start:'', startAmpm:'AM', end:'', endAmpm:'AM'}];
         
         sessionsToRender.forEach((data, index) => {
             createSessionCard(index + 1, data);
         });
+        
+        refreshCardHeaderNumbers();
     }
 
     function createSessionCard(number, data = {}) {
@@ -432,51 +443,66 @@
         card.className = 'session-card';
         card.innerHTML = `
             <div class="session-header">
-                <span>Session ${number}</span>
+                <span class="session-label">Session ${number}</span>
             </div>
-            <div class="time-grid">
+            <div class="time-stack">
                 <div class="time-row">
                     <label>Start</label>
-                    <input type="text" class="start-time" value="${data.start || ''}" placeholder="12:00">
-                    <select class="start-ampm">
-                        <option value="AM" ${data.startAmpm === 'AM' ? 'selected' : ''}>AM</option>
-                        <option value="PM" ${data.startAmpm === 'PM' ? 'selected' : ''}>PM</option>
-                    </select>
+                    <div class="time-input-wrapper">
+                        <input type="text" class="start-time" value="${data.start || ''}" placeholder="12:00">
+                        <select class="start-ampm">
+                            <option value="AM" ${data.startAmpm === 'AM' ? 'selected' : ''}>AM</option>
+                            <option value="PM" ${data.startAmpm === 'PM' ? 'selected' : ''}>PM</option>
+                        </select>
+                    </div>
                 </div>
                 <div class="time-row">
                     <label>End</label>
-                    <input type="text" class="end-time" value="${data.end || ''}" placeholder="1:00">
-                    <select class="end-ampm">
-                        <option value="AM" ${data.endAmpm === 'AM' ? 'selected' : ''}>AM</option>
-                        <option value="PM" ${data.endAmpm === 'PM' ? 'selected' : ''}>PM</option>
-                    </select>
+                    <div class="time-input-wrapper">
+                        <input type="text" class="end-time" value="${data.end || ''}" placeholder="1:00">
+                        <select class="end-ampm">
+                            <option value="AM" ${data.endAmpm === 'AM' ? 'selected' : ''}>AM</option>
+                            <option value="PM" ${data.endAmpm === 'PM' ? 'selected' : ''}>PM</option>
+                        </select>
+                    </div>
                 </div>
             </div>
         `;
 
         card.querySelectorAll('input, select').forEach(el => {
             el.addEventListener('input', () => {
-                handleInput(card);
+                handleInput();
             });
         });
 
         container.appendChild(card);
     }
 
-    function handleInput(card) {
+    function handleInput() {
         const parent = document.getElementById('sessions-container');
         const cards = Array.from(parent.querySelectorAll('.session-card'));
         const lastCard = cards[cards.length - 1];
 
-        // Check if the last card contains data to auto-generate a new one
+        // Ensure ONLY the last card is allowed to be empty
+        // If the last card is completed, automatically add a new empty one
         const start = lastCard.querySelector('.start-time').value.trim();
         const end = lastCard.querySelector('.end-time').value.trim();
         if (start !== '' && end !== '') {
-            createSessionCard(cards.length + 1);
+            const hasNextEmpty = cards.length > 1 && cards[cards.length - 2].querySelector('.start-time').value.trim() !== '';
+            if (cards.length === 1 || cards[cards.length - 1].querySelector('.start-time').value !== '') {
+                 createSessionCard(cards.length + 1);
+            }
         }
 
         saveLiveState();
         calculateLiveTotals();
+    }
+
+    function refreshCardHeaderNumbers() {
+        const cards = document.querySelectorAll('.session-card');
+        cards.forEach((card, idx) => {
+            card.querySelector('.session-label').textContent = `Session ${idx + 1}`;
+        });
     }
 
     function getSessionsData() {
@@ -485,7 +511,7 @@
             startAmpm: card.querySelector('.start-ampm').value,
             end: card.querySelector('.end-time').value,
             endAmpm: card.querySelector('.end-ampm').value
-        }));
+        })).filter(s => s.start.trim() !== '' || s.end.trim() !== '');
     }
 
     function loadSessions() {
@@ -524,7 +550,7 @@
         cards.forEach(card => {
             const startVal = card.querySelector('.start-time').value.trim();
             const endVal = card.querySelector('.end-time').value.trim();
-            if (!startVal && !endVal) return;
+            if (!startVal || !endVal) return;
 
             const startMin = toMinutes(parseTime(startVal), card.querySelector('.start-ampm').value);
             let endMin = toMinutes(parseTime(endVal), card.querySelector('.end-ampm').value);
