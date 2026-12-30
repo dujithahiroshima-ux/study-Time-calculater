@@ -826,5 +826,17 @@
 
     initApp();
 </script>
-</body>
+</body> function calculateDuration() {
+  const start = document.getElementById('start').value;
+  const end = document.getElementById('end').value;
+  if (start && end) {
+    const startDate = new Date(`2000-01-01T${start}:00`);
+    const endDate = new Date(`2000-01-01T${end}:00`);
+    let diff = (endDate - startDate) / (1000 * 60 * 60);
+    if (diff < 0) diff += 24;
+    document.getElementById('hours').innerText = diff.toFixed(1);
+  }
+}
+</script>
+ </body>     
 </html>
