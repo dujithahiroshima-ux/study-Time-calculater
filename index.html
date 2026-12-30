@@ -1,261 +1,51 @@
 <!DOCTYPE html>
-<html lang="si">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>පාඩම් කාල සටහන</title>
-    <!-- Chart.js CDN for Graph -->
+    <title>Study Schedule</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: Arial, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 16px;
-            /* බයෝ, ෆිසික්ස් සහ කෙමිස්ට්‍රි විද්‍යා පසුබිම් රූපය */
-            background-image: url('https://images.unsplash.com/photo-1532094349884-543bc11b234d?q=80&w=1200&auto=format&fit=crop');
-            background-size: cover;
-            background-position: center;
-            background-attachment: fixed;
-            background-repeat: no-repeat;
-        }
-
-        .app-container {
-            width: 100%;
-            max-width: 480px;
-            background: rgba(255, 255, 255, 0.95);
-            padding: 20px;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.25);
-            backdrop-filter: blur(5px);
-            margin: auto;
-        }
-
-        .header-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        h2 {
-            flex: 1;
-            text-align: center;
-            color: #0f172a;
-            font-size: 20px;
-            line-height: 1.3;
-        }
-
-        .icon-btn {
-            flex: none;
-            width: 42px;
-            height: 42px;
-            padding: 0;
-            border-radius: 10px;
-            background: #e0f2fe;
-            color: #0369a1;
-            border: 1.5px solid #0284c7;
-            font-size: 18px;
-            font-weight: bold;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .icon-btn:hover {
-            background: #bae6fd;
-        }
-
-        .user-info {
-            background: #f1f5f9;
-            padding: 10px;
-            border-radius: 8px;
-            font-size: 13px;
-            color: #334155;
-            margin-bottom: 15px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .user-info strong {
-            color: #0f172a;
-        }
-
-        .controls-bar {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-            align-items: center;
-        }
-
-        .date-picker {
-            flex: 1;
-            padding: 8px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            font-size: 14px;
-            background: white;
-            color: #0f172a;
-        }
-
-        .session {
-            margin-bottom: 12px;
-            padding: 14px;
-            background: #f8fafc;
-            border: 1px solid #e2e8f0;
-            border-radius: 10px;
-        }
-
-        .session strong {
-            display: block;
-            margin-bottom: 8px;
-            color: #1e293b;
-            font-size: 15px;
-        }
-
-        .row {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .row label {
-            font-size: 13px;
-            color: #475569;
-            min-width: 68px;
-        }
-
-        input[type="text"], select, input[type="date"] {
-            padding: 8px;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            flex: 1;
-            min-width: 80px;
-            font-size: 14px;
-        }
-
-        select {
-            flex: none;
-            width: 65px;
-        }
-
-        .actions {
-            display: flex;
-            gap: 10px;
-            margin-top: 18px;
-        }
-
-        button {
-            flex: 1;
-            padding: 12px;
-            font-size: 15px;
-            cursor: pointer;
-            border: none;
-            border-radius: 8px;
-            font-weight: bold;
-            transition: opacity 0.2s, background-color 0.2s;
-        }
-
-        button:active {
-            opacity: 0.9;
-        }
-
-        button.primary {
-            background: #0284c7;
-            color: #fff;
-        }
-
-        button.secondary {
-            background: #64748b;
-            color: #fff;
-        }
-
-        .totals {
-            margin-top: 20px;
-            padding: 16px;
-            background: #e0f2fe;
-            border: 1px solid #bae6fd;
-            border-radius: 10px;
-            font-size: 17px;
-            font-weight: bold;
-            color: #0369a1;
-            text-align: center;
-        }
-
-        .totals div {
-            margin: 4px 0;
-            font-size: 19px;
-        }
-
-        .totals span {
-            color: #0f172a;
-        }
-
-        .error {
-            color: #dc2626;
-            font-size: 13px;
-            margin-top: 10px;
-            text-align: center;
-            font-weight: 500;
-        }
-
-        /* Dashboard styles */
-        .dashboard {
-            display: none;
-            margin-top: 15px;
-        }
-
-        .dashboard.active {
-            display: block;
-        }
-
-        .month-selector {
-            margin-bottom: 15px;
-            width: 100%;
-        }
-
-        .chart-container {
-            position: relative;
-            height: 250px;
-            width: 100%;
-            background: white;
-            padding: 15px;
-            border-radius: 10px;
-            border: 1px solid #e2e8f0;
-        }
-
-        .back-btn {
-            margin-top: 15px;
-            background: #94a3b8;
-            color: white;
-        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 16px; background: #0f172a; color: #f8fafc; }
+        .app-container { width: 100%; max-width: 480px; background: #1e293b; padding: 20px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); }
+        .header-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 20px; }
+        h2 { font-size: 20px; color: #38bdf8; }
+        .icon-btn { width: 42px; height: 42px; border-radius: 10px; background: #334155; color: #38bdf8; border: 1px solid #475569; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .user-info { background: #334155; padding: 10px; border-radius: 8px; font-size: 13px; margin-bottom: 15px; display: flex; justify-content: space-between; }
+        .controls-bar { margin-bottom: 15px; }
+        .date-picker { width: 100%; padding: 10px; border: 1px solid #475569; border-radius: 6px; font-size: 14px; background: #334155; color: white; }
+        .session { margin-bottom: 12px; padding: 14px; background: #334155; border-radius: 10px; }
+        .session strong { display: block; margin-bottom: 8px; color: #38bdf8; }
+        .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .row label { font-size: 13px; color: #94a3b8; min-width: 50px; }
+        input[type="text"], select, input[type="date"] { padding: 8px; border: 1px solid #475569; border-radius: 6px; flex: 1; background: #1e293b; color: white; }
+        select { flex: none; width: 65px; }
+        .actions { display: flex; gap: 10px; margin-top: 18px; }
+        button { flex: 1; padding: 12px; font-size: 15px; cursor: pointer; border: none; border-radius: 8px; font-weight: bold; }
+        button.primary { background: #0284c7; color: white; }
+        button.secondary { background: #64748b; color: white; }
+        .totals { margin-top: 20px; padding: 16px; background: #0c4a6e; border-radius: 10px; text-align: center; }
+        .totals div { margin: 4px 0; font-size: 18px; color: #e0f2fe; }
+        .totals span { color: #38bdf8; font-weight: bold; }
+        .dashboard { display: none; margin-top: 15px; }
+        .dashboard.active { display: block; }
+        .month-selector { margin-bottom: 15px; }
+        .chart-container { height: 250px; width: 100%; background: #334155; padding: 15px; border-radius: 10px; }
+        .back-btn { margin-top: 15px; background: #475569; color: white; }
     </style>
 </head>
 <body>
 
     <div class="app-container">
-        <!-- Timer View -->
         <div id="view-timer">
             <div class="header-bar">
-                <h2 id="page-title">පාඩම් කාල සටහන</h2>
-                <button type="button" id="toggle-view-btn" class="icon-btn" onclick="toggleView()" title="Show Progress Graph / ප්‍රගති සටහන බලන්න">📊</button>
+                <h2 id="page-title">Study Schedule</h2>
+                <button type="button" class="icon-btn" onclick="toggleView()" title="Analytics">📊</button>
             </div>
 
-            <div class="user-info" id="user-info">
-                <span>පරිශීලක: <strong><span id="user-email"></span></strong> (<span id="user-nickname"></span>)</span>
+            <div class="user-info">
+                <span>User: <strong id="user-email">Loading...</strong></span>
             </div>
 
             <div class="controls-bar">
@@ -265,36 +55,27 @@
             <div id="sessions-container"></div>
 
             <div class="actions">
-                <button type="button" id="end-day-btn" class="primary" onclick="endDay()">දවස අවසන් කරන්න</button>
-                <button type="button" id="reset-day-btn" class="secondary" onclick="resetDay()">අලුත් දවසක්</button>
+                <button type="button" class="primary" onclick="endDay()">End Day</button>
+                <button type="button" class="secondary" onclick="resetDay()">New Day</button>
             </div>
 
-            <div id="error-msg" class="error"></div>
-
             <div class="totals" id="totals" style="display:none;">
-                <div id="total-hours-line">මුළු පැය ගණන: <span id="total-hours">0</span> පැය</div>
-                <div id="total-minutes-line">මුළු මිනිත්තු ගණන: <span id="total-minutes">0</span> මිනිත්තු</div>
+                <div>Total Hours: <span id="total-hours">0</span></div>
+                <div>Total Minutes: <span id="total-minutes">0</span></div>
             </div>
         </div>
 
-        <!-- Dashboard View -->
         <div id="view-dashboard" class="dashboard">
             <div class="header-bar">
-                <h2>ප්‍රගති සටහන (Analytics)</h2>
+                <h2>Progress Analytics</h2>
             </div>
-
             <div class="month-selector">
-                <label for="month-select">මාසය තෝරන්න:</label>
-                <select id="month-select" class="date-picker" onchange="renderChart()">
-                    <!-- Options populated via JS -->
-                </select>
+                <select id="month-select" class="date-picker" onchange="renderChart()"></select>
             </div>
-
             <div class="chart-container">
                 <canvas id="studyChart"></canvas>
             </div>
-
-            <button type="button" class="back-btn" onclick="toggleView()">ආපසු කාල සටහනට (Back)</button>
+            <button type="button" class="back-btn" onclick="toggleView()">Back to Schedule</button>
         </div>
     </div>
 
@@ -305,72 +86,44 @@
 
         let currentUser = null;
         let selectedDate = new Date().toISOString().split('T')[0];
-        let lastErrorSession = null;
-        let totalsVisible = false;
         let lastTotalMinutes = 0;
         let chartInstance = null;
 
-        // Initialize App
         function initApp() {
-            // Check if user is logged in via localStorage
             const savedUser = localStorage.getItem(USER_KEY);
             if (savedUser) {
-                try {
-                    currentUser = JSON.parse(savedUser);
-                } catch(e) {
-                    currentUser = null;
-                }
+                try { currentUser = JSON.parse(savedUser); } catch(e) { currentUser = null; }
             }
 
-            // If no user, prompt for details
-            if (!currentUser) {
-                promptLogin();
-            } else {
-                setupUserUI();
-            }
+            if (!currentUser) promptLogin();
+            else setupUserUI();
 
-            // Set date selector to today by default
             document.getElementById('date-selector').value = selectedDate;
-            
-            // Load sessions for the selected date
             loadSessions();
         }
 
-        // Login process
         function promptLogin() {
-            let email = prompt('Enter your email address:\n(මෙම ඊමේල් ලිපිනය යටතේ දත්ත සුරැකේ):', '');
-            if (!email || !email.trim()) {
-                alert('Email is required!');
-                promptLogin(); // Retry
-                return;
+            let email = prompt('Enter your email address:');
+            while (!email || !email.trim()) {
+                email = prompt('Email is required! Please enter your email:');
             }
             email = email.trim().toLowerCase();
 
-            let nickname = prompt('Enter nickname:\n(ඔබේ නම ඇතුළත් කරන්න):', 'Dujitha');
-            if (!nickname || !nickname.trim()) {
-                nickname = 'Dujitha';
-            }
-            nickname = nickname.trim();
+            let nickname = prompt('Enter nickname:', 'Dujitha');
+            nickname = (nickname && nickname.trim()) ? nickname.trim() : 'Dujitha';
 
-            currentUser = { email: email, nickname: nickname };
+            currentUser = { email, nickname };
             localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
-            
             setupUserUI();
         }
 
         function setupUserUI() {
             document.getElementById('user-email').textContent = currentUser.email;
-            document.getElementById('user-nickname').textContent = currentUser.nickname;
             document.title = `${currentUser.nickname}'s Study Schedule`;
         }
 
-        // Data Management
         function getAllRecords() {
-            try {
-                return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-            } catch (_) {
-                return {};
-            }
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { return {}; }
         }
 
         function saveCurrentState() {
@@ -378,31 +131,25 @@
             const allRecords = getAllRecords();
             if (!allRecords[currentUser.email]) allRecords[currentUser.email] = {};
             
-            allRecords[currentUser.email][selectedDate] = {
-                nickname: currentUser.nickname,
-                sessions: getSessionsData()
-            };
-            
+            allRecords[currentUser.email][selectedDate] = { nickname: currentUser.nickname, sessions: getSessionsData() };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(allRecords));
         }
 
-        // Session Functions
         function createSessionRow(number, data = {}) {
             const container = document.getElementById('sessions-container');
             const div = document.createElement('div');
             div.className = 'session';
-            div.id = `session-${number}`;
             div.innerHTML = `
                 <strong>Session ${number}</strong>
                 <div class="row">
                     <label>Start:</label>
-                    <input type="text" class="start-time" placeholder="1.41 / 01:41" value="${data.start || ''}">
+                    <input type="text" class="start-time" value="${data.start || ''}">
                     <select class="start-ampm">
                         <option value="AM" ${data.startAmpm === 'AM' ? 'selected' : ''}>AM</option>
                         <option value="PM" ${data.startAmpm === 'PM' ? 'selected' : ''}>PM</option>
                     </select>
                     <label>End:</label>
-                    <input type="text" class="end-time" placeholder="3.30 / 03:30" value="${data.end || ''}">
+                    <input type="text" class="end-time" value="${data.end || ''}">
                     <select class="end-ampm">
                         <option value="AM" ${data.endAmpm === 'AM' ? 'selected' : ''}>AM</option>
                         <option value="PM" ${data.endAmpm === 'PM' ? 'selected' : ''}>PM</option>
@@ -411,10 +158,7 @@
             `;
 
             div.querySelectorAll('input, select').forEach(el => {
-                el.addEventListener('input', () => {
-                    syncSessions();
-                    saveCurrentState();
-                });
+                el.addEventListener('input', () => { syncSessions(); saveCurrentState(); });
                 el.addEventListener('change', saveCurrentState);
             });
 
@@ -423,14 +167,10 @@
 
         function syncSessions() {
             const sessions = document.querySelectorAll('.session');
-            const count = sessions.length;
-            if (count >= MAX_SESSIONS) return;
-
-            const last = sessions[count - 1];
-            const start = last.querySelector('.start-time').value.trim();
-            const end = last.querySelector('.end-time').value.trim();
-            if (start && end) {
-                createSessionRow(count + 1);
+            if (sessions.length >= MAX_SESSIONS) return;
+            const last = sessions[sessions.length - 1];
+            if (last && last.querySelector('.start-time').value.trim() && last.querySelector('.end-time').value.trim()) {
+                createSessionRow(sessions.length + 1);
             }
         }
 
@@ -448,30 +188,23 @@
             container.innerHTML = '';
             
             if (!currentUser) return;
-            const allRecords = getAllRecords();
-            const userRecords = allRecords[currentUser.email] || {};
-            const dayData = userRecords[selectedDate] || { sessions: [] };
+            const records = getAllRecords()[currentUser.email] || {};
+            const dayData = records[selectedDate] || { sessions: [] };
 
-            if (!Array.isArray(dayData.sessions) || dayData.sessions.length === 0) {
+            if (!dayData.sessions || dayData.sessions.length === 0) {
                 createSessionRow(1);
-                return;
+            } else {
+                dayData.sessions.slice(0, MAX_SESSIONS).forEach((item, idx) => createSessionRow(idx + 1, item));
+                syncSessions();
             }
-
-            dayData.sessions.slice(0, MAX_SESSIONS).forEach((item, idx) => createSessionRow(idx + 1, item));
-            syncSessions();
-            
-            // Check if there was any calculation saved for this day previously
             calculateAndDisplayTotals();
         }
 
         function dateChanged() {
             selectedDate = document.getElementById('date-selector').value;
-            // Hide totals when switching dates until recalculated
-            document.getElementById('totals').style.display = 'none';
             loadSessions();
         }
 
-        // Time calculations
         function parseTimeParts(raw) {
             const cleaned = raw.trim().replace(/\s+/g, '');
             if (!cleaned) return null;
@@ -486,12 +219,9 @@
             } else if (/^\d{3,4}$/.test(cleaned)) {
                 minutes = Number(cleaned.slice(-2));
                 hours = Number(cleaned.slice(0, -2));
-            } else {
-                return null;
-            }
+            } else { return null; }
 
-            if (!Number.isInteger(hours) || !Number.isInteger(minutes)) return null;
-            if (hours < 1 || hours > 12 || minutes < 0 || minutes > 59) return null;
+            if (!Number.isInteger(hours) || !Number.isInteger(minutes) || hours < 1 || hours > 12 || minutes < 0 || minutes > 59) return null;
             return { hours, minutes };
         }
 
@@ -504,92 +234,50 @@
             return h * 60 + parsed.minutes;
         }
 
-        function endDay() {
-            const errorEl = document.getElementById('error-msg');
-            errorEl.textContent = '';
-            lastErrorSession = null;
-
+        function computeMinutes() {
             let totalMinutes = 0;
-            const sessions = document.querySelectorAll('.session');
-
-            for (let i = 0; i < sessions.length; i++) {
-                const s = sessions[i];
-                const startVal = s.querySelector('.start-time').value.trim();
-                const endVal = s.querySelector('.end-time').value.trim();
-                if (!startVal && !endVal) continue;
-
-                const startMin = timeToMinutes(startVal, s.querySelector('.start-ampm').value);
-                let endMin = timeToMinutes(endVal, s.querySelector('.end-ampm').value);
-
-                if (startMin === null || endMin === null) {
-                    lastErrorSession = i + 1;
-                    errorEl.textContent = `Invalid time in Session ${i+1}.`;
-                    return;
+            document.querySelectorAll('.session').forEach(s => {
+                const startMin = timeToMinutes(s.querySelector('.start-time').value.trim(), s.querySelector('.start-ampm').value);
+                let endMin = timeToMinutes(s.querySelector('.end-time').value.trim(), s.querySelector('.end-ampm').value);
+                if (startMin !== null && endMin !== null) {
+                    if (endMin < startMin) endMin += 24 * 60;
+                    totalMinutes += (endMin - startMin);
                 }
+            });
+            return totalMinutes;
+        }
 
-                if (endMin < startMin) endMin += 24 * 60;
-                totalMinutes += (endMin - startMin);
-            }
-
+        function endDay() {
+            const totalMinutes = computeMinutes();
             saveCurrentState();
-            totalsVisible = true;
-            lastTotalMinutes = totalMinutes;
-            
-            // Display totals
-            const hours = Math.floor(totalMinutes / 60);
-            const minutes = totalMinutes % 60;
-            document.getElementById('total-hours-line').innerHTML = `Total Hours: <span id="total-hours">${hours}</span> hrs`;
-            document.getElementById('total-minutes-line').innerHTML = `Total Minutes: <span id="total-minutes">${minutes}</span> mins`;
-            document.getElementById('totals').style.display = 'block';
+            displayTotals(totalMinutes);
         }
 
         function calculateAndDisplayTotals() {
-            // Helper to calculate without firing errors or saving
-            let totalMinutes = 0;
-            const sessions = document.querySelectorAll('.session');
+            const totalMinutes = computeMinutes();
+            if (totalMinutes > 0) displayTotals(totalMinutes);
+            else document.getElementById('totals').style.display = 'none';
+        }
 
-            for (let i = 0; i < sessions.length; i++) {
-                const s = sessions[i];
-                const startVal = s.querySelector('.start-time').value.trim();
-                const endVal = s.querySelector('.end-time').value.trim();
-                if (!startVal && !endVal) continue;
-
-                const startMin = timeToMinutes(startVal, s.querySelector('.start-ampm').value);
-                let endMin = timeToMinutes(endVal, s.querySelector('.end-ampm').value);
-
-                if (startMin === null || endMin === null) return;
-
-                if (endMin < startMin) endMin += 24 * 60;
-                totalMinutes += (endMin - startMin);
-            }
-
-            if (totalMinutes > 0) {
-                totalsVisible = true;
-                const hours = Math.floor(totalMinutes / 60);
-                const minutes = totalMinutes % 60;
-                document.getElementById('total-hours-line').innerHTML = `Total Hours: <span id="total-hours">${hours}</span> hrs`;
-                document.getElementById('total-minutes-line').innerHTML = `Total Minutes: <span id="total-minutes">${minutes}</span> mins`;
-                document.getElementById('totals').style.display = 'block';
-            }
+        function displayTotals(totalMinutes) {
+            const hours = Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
+            document.getElementById('total-hours').textContent = hours;
+            document.getElementById('total-minutes').textContent = minutes;
+            document.getElementById('totals').style.display = 'block';
         }
 
         function resetDay() {
             if (!currentUser) return;
             const allRecords = getAllRecords();
-            if (allRecords[currentUser.email] && allRecords[currentUser.email][selectedDate]) {
+            if (allRecords[currentUser.email]) {
                 delete allRecords[currentUser.email][selectedDate];
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(allRecords));
             }
-
-            lastErrorSession = null;
-            totalsVisible = false;
-            lastTotalMinutes = 0;
-            document.getElementById('error-msg').textContent = '';
             document.getElementById('totals').style.display = 'none';
             loadSessions();
         }
 
-        // View Switching (Timer <-> Dashboard)
         function toggleView() {
             const timerView = document.getElementById('view-timer');
             const dashView = document.getElementById('view-dashboard');
@@ -605,35 +293,20 @@
             }
         }
 
-        // Dashboard/Graph Logic
         function populateMonthSelector() {
             const select = document.getElementById('month-select');
             select.innerHTML = '';
-            
-            const allRecords = getAllRecords();
-            const userRecords = allRecords[currentUser.email] || {};
-            const dates = Object.keys(userRecords);
+            const userRecords = getAllRecords()[currentUser.email] || {};
+            const months = Array.from(new Set(Object.keys(userRecords).map(d => d.substring(0, 7)))).sort().reverse();
 
-            // Extract unique YYYY-MM
-            const months = new Set();
-            dates.forEach(d => {
-                months.add(d.substring(0, 7)); // YYYY-MM
-            });
-
-            const sortedMonths = Array.from(months).sort().reverse();
-
-            if (sortedMonths.length === 0) {
-                const opt = document.createElement('option');
-                opt.value = '';
-                opt.textContent = 'No data available';
+            if (months.length === 0) {
+                const opt = document.createElement('option'); opt.value = ''; opt.textContent = 'No data available';
                 select.appendChild(opt);
                 return;
             }
 
-            sortedMonths.forEach(m => {
-                const opt = document.createElement('option');
-                opt.value = m;
-                opt.textContent = m; // e.g., 2026-12
+            months.forEach(m => {
+                const opt = document.createElement('option'); opt.value = m; opt.textContent = m;
                 select.appendChild(opt);
             });
         }
@@ -642,20 +315,16 @@
             const month = document.getElementById('month-select').value;
             if (!month) return;
 
-            const allRecords = getAllRecords();
-            const userRecords = allRecords[currentUser.email] || {};
-            
-            // Filter days for this month
+            const userRecords = getAllRecords()[currentUser.email] || {};
             const daysInMonth = Object.keys(userRecords).filter(d => d.startsWith(month)).sort();
 
             const labels = [];
             const dataHours = [];
 
             daysInMonth.forEach(dateStr => {
-                labels.push(dateStr); // YYYY-MM-DD
+                labels.push(dateStr);
                 let totalMin = 0;
                 const dayData = userRecords[dateStr];
-                
                 if (dayData && dayData.sessions) {
                     dayData.sessions.forEach(s => {
                         const startMin = timeToMinutes(s.start, s.startAmpm);
@@ -670,40 +339,22 @@
             });
 
             const ctx = document.getElementById('studyChart').getContext('2d');
-
-            if (chartInstance) {
-                chartInstance.destroy(); // Clear old chart
-            }
+            if (chartInstance) chartInstance.destroy();
 
             chartInstance = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: labels,
-                    datasets: [{
-                        label: 'Study Hours',
-                        data: dataHours,
-                        backgroundColor: '#0284c7',
-                        borderColor: '#0369a1',
-                        borderWidth: 1
-                    }]
+                    datasets: [{ label: 'Study Hours', data: dataHours, backgroundColor: '#38bdf8', borderColor: '#0284c7', borderWidth: 1 }]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            title: {
-                                display: true,
-                                text: 'Hours'
-                            }
-                        }
-                    }
+                    scales: { y: { beginAtZero: true, title: { display: true, text: 'Hours' } } }
                 }
             });
         }
 
-        // Start App
         initApp();
     </script>
 </body>
