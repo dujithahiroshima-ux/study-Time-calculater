@@ -3,14 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#0284c7">
-    <link rel="manifest" href="manifest.json">
-    <link rel="apple-touch-icon" href="icon-192.png">
-    <title>Dujitha's Study Schedule - PWA</title>
+    <title>Study Schedule</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -45,13 +39,13 @@
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            margin-bottom: 20px;
+            margin-bottom: 24px;
             padding-bottom: 12px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         h2 {
-            font-size: 20px;
+            font-size: 22px;
             color: #38bdf8;
             letter-spacing: -0.5px;
         }
@@ -62,13 +56,13 @@
         }
 
         .icon-btn {
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
             background: #1e293b;
             color: #38bdf8;
             border: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 14px;
+            font-size: 16px;
             font-weight: bold;
             cursor: pointer;
             display: flex;
@@ -82,31 +76,19 @@
             transform: translateY(-2px);
         }
 
-        .auth-bar {
-            background: rgba(30, 41, 59, 0.8);
-            padding: 10px 14px;
+        .user-info {
+            background: rgba(30, 41, 59, 0.7);
+            padding: 12px 16px;
             border-radius: 12px;
             font-size: 13px;
-            margin-bottom: 16px;
+            margin-bottom: 20px;
             display: flex;
             justify-content: space-between;
-            align-items: center;
             border-left: 3px solid #0284c7;
         }
 
-        .auth-bar strong {
+        .user-info strong {
             color: #38bdf8;
-        }
-
-        .auth-btn {
-            background: #0284c7;
-            color: white;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: bold;
-            cursor: pointer;
         }
 
         .date-picker {
@@ -117,21 +99,21 @@
             font-size: 14px;
             background: #1e293b;
             color: white;
-            margin-bottom: 16px;
+            margin-bottom: 20px;
             outline: none;
         }
 
         #sessions-container {
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 16px;
         }
 
         .session-card {
-            background: rgba(30, 41, 59, 0.4);
-            padding: 16px;
+            background: rgba(30, 41, 59, 0.5);
+            padding: 18px;
             border-radius: 14px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.06);
             animation: fadeIn 0.3s ease;
         }
 
@@ -141,10 +123,10 @@
         }
 
         .session-header {
-            font-size: 13px;
+            font-size: 14px;
             font-weight: bold;
             color: #38bdf8;
-            margin-bottom: 12px;
+            margin-bottom: 14px;
             display: flex;
             justify-content: space-between;
         }
@@ -152,7 +134,7 @@
         .time-stack {
             display: flex;
             flex-direction: column;
-            gap: 10px;
+            gap: 12px;
         }
 
         .time-row {
@@ -160,31 +142,31 @@
             align-items: center;
             justify-content: space-between;
             background: #0f172a;
-            padding: 8px 12px;
+            padding: 10px 14px;
             border-radius: 8px;
-            border: 1px solid rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .time-row label {
-            font-size: 12px;
+            font-size: 13px;
             color: #94a3b8;
             font-weight: 500;
-            width: 45px;
+            width: 50px;
         }
 
         .time-input-wrapper {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
             flex: 1;
         }
 
         input[type="text"] {
-            width: 70px;
+            width: 80px;
             background: transparent;
             border: none;
             color: #f8fafc;
-            font-size: 15px;
+            font-size: 16px;
             outline: none;
             text-align: center;
         }
@@ -193,18 +175,19 @@
             background: #1e293b;
             color: #38bdf8;
             border: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 4px 8px;
+            padding: 6px 10px;
             border-radius: 6px;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: bold;
             outline: none;
         }
 
         .live-totals {
-            margin-top: 20px;
-            padding: 14px;
-            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            margin-top: 24px;
+            padding: 16px;
+            background: linear-gradient(135deg, #0284c7 0%, #0c4a6e 100%);
             border-radius: 14px;
+            text-align: center;
             display: flex;
             justify-content: space-around;
         }
@@ -212,17 +195,16 @@
         .live-total-item {
             display: flex;
             flex-direction: column;
-            align-items: center;
         }
 
         .live-total-value {
-            font-size: 24px;
+            font-size: 26px;
             font-weight: bold;
             color: #ffffff;
         }
 
         .live-total-label {
-            font-size: 11px;
+            font-size: 12px;
             color: #e0f2fe;
             text-transform: uppercase;
             letter-spacing: 1px;
@@ -230,20 +212,14 @@
 
         .actions {
             display: flex;
-            flex-direction: column;
-            gap: 10px;
-            margin-top: 20px;
-        }
-
-        .action-row {
-            display: flex;
-            gap: 10px;
+            gap: 12px;
+            margin-top: 24px;
         }
 
         button.action-btn {
             flex: 1;
-            padding: 12px;
-            font-size: 13px;
+            padding: 14px;
+            font-size: 14px;
             cursor: pointer;
             border: none;
             border-radius: 12px;
@@ -254,19 +230,12 @@
         .primary-btn {
             background: #0284c7;
             color: white;
-            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.3);
+            box-shadow: 0 4px 15px rgba(2, 132, 199, 0.4);
         }
 
         .secondary-btn {
             background: #334155;
-            color: #f8fafc;
-        }
-
-        .danger-btn {
-            background: #dc2626;
-            color: white;
-            flex: 0;
-            padding: 12px 16px;
+            color: #f1f5f9;
         }
 
         .action-btn:hover {
@@ -283,13 +252,13 @@
         }
 
         .chart-container {
-            height: 220px;
+            height: 250px;
             width: 100%;
             background: #1e293b;
             padding: 15px;
             border-radius: 14px;
             border: 1px solid rgba(255, 255, 255, 0.08);
-            margin-top: 14px;
+            margin-top: 16px;
         }
 
         .back-btn {
@@ -299,21 +268,8 @@
             color: #94a3b8;
             border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 10px;
-            margin-top: 14px;
+            margin-top: 16px;
             cursor: pointer;
-        }
-
-        #install-banner {
-            display: none;
-            background: #1e293b;
-            padding: 10px 14px;
-            border-radius: 10px;
-            margin-bottom: 14px;
-            font-size: 12px;
-            color: #38bdf8;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
         }
     </style>
 </head>
@@ -322,24 +278,16 @@
 <div class="app-container">
     <div id="view-timer">
         <div class="header-bar">
-            <h2>Study Schedule</h2>
+            <h2 id="page-title">Study Schedule</h2>
             <div class="icon-group">
-                <button type="button" class="icon-btn" onclick="exportJSON()" title="Export JSON">↓</button>
-                <button type="button" class="icon-btn" onclick="document.getElementById('file-input').click()" title="Import JSON">↑</button>
+                <button type="button" class="icon-btn" onclick="toggleLanguage()" title="Language">A</button>
+                <button type="button" class="icon-btn" onclick="shareSchedule()" title="Share">↗</button>
                 <button type="button" class="icon-btn" onclick="toggleView()" title="Analytics">📊</button>
             </div>
         </div>
 
-        <input type="file" id="file-input" style="display:none" onchange="importJSON(event)" accept=".json">
-
-        <div id="install-banner">
-            <span>Install App on phone</span>
-            <button class="auth-btn" id="btn-install">Install</button>
-        </div>
-
-        <div class="auth-bar">
-            <span>User: <strong id="user-email">Guest</strong></span>
-            <button class="auth-btn" id="btn-auth" onclick="handleAuth()">Sign In</button>
+        <div class="user-info">
+            <span>User: <strong id="user-email">Loading...</strong></span>
         </div>
 
         <input type="date" id="date-selector" class="date-picker">
@@ -358,13 +306,8 @@
         </div>
 
         <div class="actions">
-            <div class="action-row">
-                <button type="button" class="action-btn primary-btn" onclick="saveData()">Save Progress</button>
-                <button type="button" class="action-btn secondary-btn" onclick="exportCSV()">Export CSV</button>
-            </div>
-            <div class="action-row">
-                <button type="button" class="action-btn danger-btn" onclick="resetDay()">Clear Day</button>
-            </div>
+            <button type="button" class="action-btn primary-btn" onclick="endDayAndSave()">End Day</button>
+            <button type="button" class="action-btn secondary-btn" onclick="resetDay()">New Day</button>
         </div>
     </div>
 
@@ -381,93 +324,29 @@
 </div>
 
 <script>
-    // ==========================================
-    // FIREBASE CONFIGURATION (Replace with your keys)
-    // ==========================================
-    const firebaseConfig = {
-        apiKey: "YOUR_FIREBASE_API_KEY",
-        authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-        projectId: "YOUR_PROJECT_ID",
-        storageBucket: "YOUR_PROJECT_ID.appspot.com",
-        messagingSenderId: "YOUR_SENDER_ID",
-        appId: "YOUR_APP_ID"
-    };
-
-    if (firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY") {
-        firebase.initializeApp(firebaseConfig);
-    } else {
-        console.warn("Firebase config not initialized. Local storage mode active.");
-    }
-
-    const STORAGE_KEY = 'dujitha_study_pwa_records';
+    const STORAGE_KEY = 'dujitha_study_multiuser_records_v2';
+    const USER_KEY = 'dujitha_study_current_user';
+    
     let currentUser = null;
     let selectedDate = new Date().toISOString().split('T')[0];
     let chartInstance = null;
-    let deferredPrompt = null;
+    let currentLang = 'en';
 
-    // Service Worker Registration
-    if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-            navigator.serviceWorker.register('/sw.js').then(reg => {
-                console.log('SW registered:', reg);
-            }).catch(err => {
-                console.log('SW failed:', err);
-            });
-        });
-    }
+    // Translations
+    const TRANSLATIONS = {
+        en: { title: "Study Schedule", user: "User", start: "Start", end: "End", total: "Total", endDay: "End Day", newDay: "New Day", analytics: "Progress Analytics", back: "Back to Schedule" },
+        si: { title: "පාඩම් කාල සටහන", user: "පරිශීලක", start: "ආරම්භය", end: "අවසානය", total: "එකතුව", endDay: "දවස අවසන් කරන්න", newDay: "අලුත් දවසක්", analytics: "ප්‍රගති සටහන", back: "ආපසු කාල සටහනට" }
+    };
 
-    window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredPrompt = e;
-        document.getElementById('install-banner').style.display = 'flex';
-    });
-
-    document.getElementById('btn-install').addEventListener('click', async () => {
-        if (deferredPrompt) {
-            deferredPrompt.prompt();
-            const { outcome } = await deferredPrompt.userChoice;
-            console.log(`User response to install prompt: ${outcome}`);
-            deferredPrompt = null;
-            document.getElementById('install-banner').style.display = 'none';
-        }
-    });
-
-    // Firebase Auth Listener
-    if (typeof firebase !== 'undefined' && firebase.auth) {
-        firebase.auth().onAuthStateChanged((user) => {
-            if (user) {
-                currentUser = user;
-                document.getElementById('user-email').textContent = user.email;
-                document.getElementById('btn-auth').textContent = 'Sign Out';
-                loadFirestoreData();
-            } else {
-                currentUser = null;
-                document.getElementById('user-email').textContent = 'Guest';
-                document.getElementById('btn-auth').textContent = 'Sign In';
-            }
-        });
-    }
-
-    function handleAuth() {
-        if (!firebase.auth) {
-            alert("Firebase Auth is not configured. Please add your credentials in script.");
-            return;
-        }
-
-        if (currentUser) {
-            firebase.auth().signOut().then(() => {
-                location.reload();
-            });
-        } else {
-            const provider = new firebase.auth.GoogleAuthProvider();
-            firebase.auth().signInWithPopup(provider).catch((error) => {
-                console.error("Auth error:", error);
-            });
-        }
-    }
-
-    // App Initialization
     function initApp() {
+        const savedUser = localStorage.getItem(USER_KEY);
+        if (savedUser) {
+            try { currentUser = JSON.parse(savedUser); } catch(e) { currentUser = null; }
+        }
+
+        if (!currentUser) promptLogin();
+        else setupUserUI();
+
         document.getElementById('date-selector').value = selectedDate;
         document.getElementById('date-selector').addEventListener('change', (e) => {
             selectedDate = e.target.value;
@@ -478,35 +357,40 @@
         calculateLiveTotals();
     }
 
-    async function loadFirestoreData() {
-        if (!currentUser || !firebase.firestore) return;
-        const db = firebase.firestore();
-        const docRef = db.collection('study_records').doc(currentUser.email);
-        
-        try {
-            const doc = await docRef.get();
-            if (doc.exists) {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(doc.data().records || {}));
-                buildSessionRows();
-                calculateLiveTotals();
-            }
-        } catch (e) {
-            console.error("Firestore error:", e);
+    function promptLogin() {
+        let email = prompt('Enter your email address:');
+        while (!email || !email.trim()) {
+            email = prompt('Email is required! Please enter your email:');
         }
+        email = email.trim().toLowerCase();
+
+        let nickname = prompt('Enter nickname:', 'Dujitha');
+        nickname = (nickname && nickname.trim()) ? nickname.trim() : 'Dujitha';
+
+        currentUser = { email, nickname };
+        localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
+        setupUserUI();
     }
 
-    async function syncToFirestore() {
-        if (!currentUser || !firebase.firestore) return;
-        const db = firebase.firestore();
-        const records = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-        
-        try {
-            await db.collection('study_records').doc(currentUser.email).set({
-                records: records,
-                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            }, { merge: true });
-        } catch (e) {
-            console.error("Sync error:", e);
+    function setupUserUI() {
+        document.getElementById('user-email').textContent = currentUser.email;
+        document.title = `${currentUser.nickname}'s Study Schedule`;
+    }
+
+    function toggleLanguage() {
+        currentLang = (currentLang === 'en') ? 'si' : 'en';
+        document.getElementById('page-title').textContent = TRANSLATIONS[currentLang].title;
+    }
+
+    function shareSchedule() {
+        if (navigator.share) {
+            navigator.share({
+                title: 'Study Schedule',
+                url: window.location.href
+            }).catch(() => {});
+        } else {
+            navigator.clipboard.writeText(window.location.href);
+            alert('Link copied to clipboard!');
         }
     }
 
@@ -514,24 +398,27 @@
         try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (_) { return {}; }
     }
 
-    function saveData() {
-        if (!currentUser) {
-            alert("Please Sign In to automatically cloud backup your data.");
-        }
-        
+    function saveLiveState() {
+        if (!currentUser) return;
         const allRecords = getAllRecords();
-        if (!allRecords[selectedDate]) allRecords[selectedDate] = {};
+        if (!allRecords[currentUser.email]) allRecords[currentUser.email] = {};
         
-        const filteredSessions = getSessionsData().filter(s => s.start || s.end);
-        allRecords[selectedDate] = { nickname: currentUser ? currentUser.displayName : 'Dujitha', sessions: filteredSessions };
-        
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(allRecords));
-        syncToFirestore();
-        alert("Progress Saved!");
+        allRecords[currentUser.email][selectedDate] = { nickname: currentUser.nickname, sessions: getSessionsData() };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(rf(allRecords)));
+    }
+    
+    function rf(obj) {
+        Object.keys(obj).forEach(u => {
+            Object.keys(obj[u]).forEach(d => {
+                if(obj[u][d].sessions) obj[u][d].sessions = obj[u][d].sessions.filter(s => s.start || s.end);
+            });
+        });
+        return obj;
     }
 
     function buildSessionRows() {
-        const records = getAllRecords();
+        if (!currentUser) return;
+        const records = getAllRecords()[currentUser.email] || {};
         const dayData = records[selectedDate] || { sessions: [] };
         
         const container = document.getElementById('sessions-container');
@@ -585,7 +472,6 @@
         card.querySelectorAll('input, select').forEach(el => {
             el.addEventListener('input', () => {
                 handleInput();
-                saveData(); // Auto backup
             });
         });
 
@@ -597,14 +483,18 @@
         const cards = Array.from(parent.querySelectorAll('.session-card'));
         const lastCard = cards[cards.length - 1];
 
+        // Ensure ONLY the last card is allowed to be empty
+        // If the last card is completed, automatically add a new empty one
         const start = lastCard.querySelector('.start-time').value.trim();
         const end = lastCard.querySelector('.end-time').value.trim();
         if (start !== '' && end !== '') {
+            const hasNextEmpty = cards.length > 1 && cards[cards.length - 2].querySelector('.start-time').value.trim() !== '';
             if (cards.length === 1 || cards[cards.length - 1].querySelector('.start-time').value !== '') {
                  createSessionCard(cards.length + 1);
             }
         }
 
+        saveLiveState();
         calculateLiveTotals();
     }
 
@@ -666,7 +556,7 @@
             let endMin = toMinutes(parseTime(endVal), card.querySelector('.end-ampm').value);
 
             if (startMin !== null && endMin !== null) {
-                if (endMin < startMin) endMin += 24 * 60;
+                if (endMin < startMin) endMin += 24 * 60; // Handle overnight
                 totalMinutes += (endMin - startMin);
             }
         });
@@ -676,75 +566,20 @@
         document.getElementById('total-minutes').textContent = totalMinutes;
     }
 
+    function endDayAndSave() {
+        saveLiveState();
+        alert("Day saved!");
+    }
+
     function resetDay() {
+        if (!currentUser) return;
         const allRecords = getAllRecords();
-        delete allRecords[selectedDate];
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(allRecords));
-        syncToFirestore();
+        if (allRecords[currentUser.email]) {
+            delete allRecords[currentUser.email][selectedDate];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(allRecords));
+        }
         buildSessionRows();
         calculateLiveTotals();
-        alert("Day cleared!");
-    }
-
-    // Export JSON Backup
-    function exportJSON() {
-        const records = localStorage.getItem(STORAGE_KEY);
-        const blob = new Blob([records], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `study_backup_${new Date().toISOString().slice(0,10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-    }
-
-    // Import JSON Backup
-    function importJSON(event) {
-        const file = event.target.files[0];
-        if (!file) return;
-
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            try {
-                const importedData = JSON.parse(e.target.result);
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(importedData));
-                syncToFirestore();
-                loadSessions();
-                alert("Backup restored successfully!");
-            } catch (err) {
-                alert("Invalid JSON file.");
-            }
-        };
-        reader.readAsText(file);
-    }
-
-    // Export CSV
-    function exportCSV() {
-        const records = getAllRecords();
-        let csv = 'Date,Session,Start,End,Duration (Hours)\n';
-
-        Object.keys(records).forEach(date => {
-            const sessions = records[date].sessions || [];
-            sessions.forEach((s, idx) => {
-                const sMin = toMinutes(parseTime(s.start), s.startAmpm);
-                const eMin = toMinutes(parseTime(s.end), s.endAmpm);
-                let dur = 0;
-                if(sMin !== null && eMin !== null) {
-                    let diff = eMin - sMin;
-                    if(diff < 0) diff += 24*60;
-                    dur = (diff / 60).toFixed(1);
-                }
-                csv += `${date},Session ${idx+1},${s.start} ${s.startAmpm},${s.end} ${s.endAmpm},${dur}\n`;
-            });
-        });
-
-        const blob = new Blob([csv], { type: 'text/csv' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `study_log_${new Date().toISOString().slice(0,10)}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
     }
 
     function toggleView() {
@@ -765,7 +600,7 @@
     function populateMonthSelector() {
         const select = document.getElementById('month-select');
         select.innerHTML = '';
-        const userRecords = getAllRecords();
+        const userRecords = getAllRecords()[currentUser.email] || {};
         const months = Array.from(new Set(Object.keys(userRecords).map(d => d.substring(0, 7)))).sort().reverse();
 
         if (months.length === 0) {
@@ -784,7 +619,7 @@
         const month = document.getElementById('month-select').value;
         if (!month) return;
 
-        const userRecords = getAllRecords();
+        const userRecords = getAllRecords()[currentUser.email] || {};
         const daysInMonth = Object.keys(userRecords).filter(d => d.startsWith(month)).sort();
 
         const labels = [];
@@ -826,20 +661,5 @@
 
     initApp();
 </script>
-</body> 
-<body>
-<script>
-    function calculateDuration() {
-  const start = document.getElementById('start').value;
-  const end = document.getElementById('end').value;
-  if (start && end) {
-    const startDate = new Date(`2000-01-01T${start}:00`);
-    const endDate = new Date(`2000-01-01T${end}:00`);
-    let diff = (endDate - startDate) / (1000 * 60 * 60);
-    if (diff < 0) diff += 24;
-    document.getElementById('hours').innerText = diff.toFixed(1);
-  }
-}
-</script>
- </body>     
+</body>
 </html>
